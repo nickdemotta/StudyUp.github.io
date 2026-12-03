@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfcff;--ink:#14213d;--mute:#5b6784;--line:#d9dfef;--card:#fff;--hi:#ffe14d;--blue:#3a5bd9;--ok:#1f9d6b;--bad:#d64545;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1730;--ink:#eef1fb;--mute:#9aa6c8;--line:#26325a;--card:#16204a;--hi:#ffe14d;--blue:#8ea4ff;--ok:#4cd39b;--bad:#ff7b7b}}
+:root[data-theme="dark"]{--bg:#0f1730;--ink:#eef1fb;--mute:#9aa6c8;--line:#26325a;--card:#16204a;--hi:#ffe14d;--blue:#8ea4ff;--ok:#4cd39b;--bad:#ff7b7b}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.55 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 2rem;min-height:100%}
+main{max-width:42rem;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+h1{font-size:clamp(3rem,13vw,5.5rem);line-height:.95;margin:2.5rem 0 .75rem;font-weight:800;letter-spacing:-.03em}
+h1 span{background:linear-gradient(transparent 55%,var(--hi) 55% 92%,transparent 92%);padding:0 .1em}
+h2{font-size:1.6rem;margin:0 0 .5rem;line-height:1.15}
+p{margin:.25rem 0 1rem}
+.lead{max-width:34rem;color:var(--mute);font-size:1.15rem}
+.subjects{display:grid;gap:.75rem;margin-top:.75rem}
+.gh{margin:2.25rem 0 0;font-size:1.3rem}
+.lead+.gh{margin-top:2rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.subj{display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left;width:100%;padding:1rem 1.1rem;background:var(--card);border:2px solid var(--ink);border-radius:.35rem;box-shadow:4px 4px 0 var(--ink)}
+.subj:hover{transform:translate(-1px,-1px)}
+.subj b{display:block;font-size:1.25rem}
+.subj small{color:var(--mute)}
+.pct{font-weight:800;font-size:1.3rem;white-space:nowrap}
+.back{background:none;border:0;padding:.5rem 0;color:var(--blue);font-weight:600}
+.tabs{display:flex;gap:.5rem;margin:1rem 0 1.5rem}
+.tab{padding:.5rem 1rem;border:2px solid var(--ink);background:var(--card);border-radius:2rem;font-weight:600}
+.tab[aria-pressed="true"]{background:var(--hi);color:#14213d}
+.card{width:100%;min-height:13rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.5rem;background:var(--card);border:2px solid var(--ink);border-radius:.35rem;box-shadow:6px 6px 0 var(--ink);font-size:1.5rem;font-weight:600}
+.card small{color:var(--mute);font-weight:400;font-size:.9rem;margin-top:.75rem}
+.card.back-side{background:var(--hi);color:#14213d}
+.card.back-side small{color:#3b3a1f}
+.row{display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+.btn{flex:1;min-width:8rem;padding:.8rem 1rem;border:2px solid var(--ink);border-radius:.35rem;background:var(--card);font-weight:600}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.again{border-color:var(--bad);color:var(--bad)}
+.meta{color:var(--mute);margin:0 0 .75rem}
+.opts{display:grid;gap:.6rem;margin-top:1rem}
+.opt{text-align:left;padding:.85rem 1rem;background:var(--card);border:2px solid var(--line);border-radius:.35rem}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.bar{height:.6rem;background:var(--line);border-radius:1rem;overflow:hidden;margin:.5rem 0 1rem}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.score{font-size:4rem;font-weight:800;line-height:1}
+footer{margin-top:3rem;color:var(--mute);font-size:.9rem}
+h3{margin:1.25rem 0 .25rem;font-size:1.1rem;line-height:1.3}
+input{display:block;width:100%;padding:.8rem 1rem;margin:.5rem 0;font:inherit;border:2px solid var(--ink);border-radius:.35rem;background:var(--card);color:var(--ink)}
+.acct{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;font-size:.9rem;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(10,15,35,.7);display:flex;align-items:center;justify-content:center;padding:1.25rem;z-index:50}
+.ov .box{background:var(--card);border:2px solid var(--ink);border-radius:.35rem;padding:1.5rem;max-width:26rem;width:100%}
+.res p{margin:0 0 .9rem}.res a{color:var(--blue)}
+.link{background:none;border:0;padding:0;text-decoration:underline;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var DECKS=[
+{id:"math",name:"Algebra basics",note:"Equations, exponents, factoring",cards:[
+["What is x if 2x + 6 = 14?","x = 4"],["Simplify: x² · x³","x⁵"],["Factor: x² − 9","(x − 3)(x + 3)"],
+["What is the slope of y = 3x − 2?","3"],["Solve: x² = 49","x = 7 or x = −7"],["What is 5⁰?","1"],["Simplify: (2x)²","4x²"]]},
+{id:"bio",name:"Biology",note:"Cells and genetics",cards:[
+["Which organelle makes most of a cell’s ATP?","Mitochondria"],["What is the process plants use to make glucose from light?","Photosynthesis"],
+["What molecule carries genetic information?","DNA"],["What are the building blocks of proteins?","Amino acids"],
+["Which blood cells carry oxygen?","Red blood cells"],["What do we call a change in a DNA sequence?","Mutation"],["Which organelle controls the cell?","Nucleus"]]},
+{id:"es",name:"Spanish words",note:"Everyday vocabulary",cards:[
+["Hello","Hola"],["Thank you","Gracias"],["Water","Agua"],["Please","Por favor"],["Where is the library?","¿Dónde está la biblioteca?"],["Friend","Amigo / Amiga"],["Good night","Buenas noches"]]},
+{id:"hist",name:"World history",note:"Key events and dates",cards:[
+["Year World War II ended","1945"],["Who was the first emperor of Rome?","Augustus"],["Which ancient civilization built the pyramids at Giza?","Egypt"],
+["What year did the French Revolution begin?","1789"],["Which empire was ruled from Constantinople?","The Byzantine Empire"],["Who wrote the 95 Theses?","Martin Luther"],["What year did the Berlin Wall fall?","1989"]]},
+{id:"sat",group:"big",name:"SAT",note:"Math and reading and writing skills",cards:[
+["If 3x + 5 = 20, what is x?","x = 5"],["Which fixes a comma splice?","Use a period or a semicolon instead of the comma"],["What does ubiquitous mean?","Found everywhere"],
+["Vertex form of a parabola","y = a(x − h)² + k"],["Percent change formula","(new − old) ÷ old × 100"],["What is a passage’s main idea?","The central point the whole passage supports"]]},
+{id:"act",group:"big",name:"ACT",note:"English, math, reading, science skills",cards:[
+["sin²θ + cos²θ = ?","1"],["Which punctuation joins two related complete sentences without a conjunction?","A semicolon"],["What is the mean of 4, 8 and 12?","8"],
+["Slope formula","(y₂ − y₁) ÷ (x₂ − x₁)"],["In an experiment, what is the independent variable?","The variable the experimenter changes"],["Area of a circle with radius 3","9π"]]},
+{id:"psat",group:"big",name:"PSAT",note:"SAT practice for earlier years",cards:[
+["Solve: 2(x − 3) = 10","x = 8"],["Which shows possession: its or it’s?","its"],["What does ambiguous mean?","Open to more than one meaning"],
+["Slope-intercept form","y = mx + b"],["Probability of rolling a 4 on a fair die","1/6"],["What does infer mean on a reading question?","Reach a conclusion from evidence in the text"]]},
+{id:"pact",group:"big",name:"PACT",note:"ACT-style skills practice",cards:[
+["Pythagorean theorem","a² + b² = c²"],["Perimeter of a 5 by 3 rectangle","16"],["What is a sentence fragment?","A group of words missing a subject, a verb or a complete thought"],
+["Median of 3, 9, 5, 7, 1","5"],["Which transition word shows contrast?","However"],["Convert 0.25 to a percent","25%"]]},
+{id:"iar",group:"mid",name:"IAR",note:"Math, reading and science (grades 5 and 8)",cards:[
+["Solve: 3x = 27","x = 9"],["What is 3/4 + 1/8?","7/8"],["What is the theme of a story?","The central message or lesson"],
+["Area of a triangle with base 6 and height 4","12"],["What is a simile?","A comparison using like or as"],["What is −3 + (−5)?","−8"],["What does PEMDAS help you remember?","The order of operations"]]},
+{id:"chem",name:"Chemistry",note:"Atoms, elements, pH",cards:[
+["Symbol for gold","Au"],["pH of a neutral solution","7"],["What is H₂O?","Water"],["Smallest unit of an element","An atom"],["Charge of an electron","Negative"],["The atomic number tells you the number of…","Protons"]]},
+{id:"ushist",name:"US history",note:"Founding to civil rights",cards:[
+["Who wrote the first draft of the Declaration of Independence?","Thomas Jefferson"],["Year the Civil War began","1861"],["First US president","George Washington"],
+["Which amendment ended slavery?","The 13th Amendment"],["Which amendment protects free speech?","The First Amendment"],["Year the 19th Amendment (women’s vote) was ratified","1920"]]},
+{id:"gram",name:"English grammar",note:"Parts of speech and usage",cards:[
+["What is a noun?","A person, place, thing or idea"],["What is a verb?","An action or state of being"],["Which word means belonging to them?","their"],
+["What is an adjective?","A word that describes a noun"],["Plural of child","Children"],["Which punctuation ends a statement?","A period"]]}
+];
+var TESTS=[
+{id:"sat1",name:"SAT-style Practice Test 1",qs:[
+["If 4x − 7 = 21, what is x?",["5","7","9","28"],1],
+["A $40 shirt is discounted 25%. What is the sale price?",["$10","$30","$35","$32"],1],
+["If f(x) = 2x² − 5, what is f(3)?",["1","13","31","18"],1],
+["What are the solutions of x² − 5x + 6 = 0?",["2 and 3","−2 and −3","1 and 6","−1 and 6"],0],
+["Which sentence is punctuated correctly?",["The team lost, however they played well.","The team lost; however, they played well.","The team lost however, they played well.","The team lost, however; they played well."],1],
+["The scientist’s claim was so ____ that no one could argue against the evidence.",["tentative","convincing","vague","careless"],1],
+["A passage argues that city parks lower stress and cites three studies. What is its main purpose?",["To persuade readers that parks benefit health","To describe how parks are built","To compare two cities","To tell a story about a park"],0],
+["A line passes through (0, 2) and (4, 10). What is its slope?",["1","2","4","8"],1],
+["Maya and ____ went to the library.",["me","I","myself","mine"],1],
+["A bag has 3 red and 5 blue marbles. What is the probability of picking red?",["3/5","3/8","5/8","1/3"],1]]},
+{id:"act1",name:"ACT-style Practice Test 1",qs:[
+["What is 15% of 80?",["10","12","15","18"],1],
+["What is the mean of 6, 9, 12 and 13?",["9","10","11","12"],1],
+["Solve: 5x + 3 = 2x + 18",["3","5","7","15"],1],
+["A right triangle has legs 6 and 8. What is the hypotenuse?",["10","12","14","48"],0],
+["Which sentence is correct?",["Its a nice day outside.","It’s a nice day outside.","Its’ a nice day outside.","Its a nice day, outside."],1],
+["A student gives one plant light and keeps another in the dark. The plant in the dark is the…",["control","hypothesis","conclusion","independent variable"],0],
+["“My hands shook as I opened the letter.” The narrator most likely feels…",["nervous","bored","proud","sleepy"],0],
+["What is 2³ + 4²?",["14","20","24","28"],2]]},
+{id:"iar1",name:"Middle school (IAR-style) Practice Test 1",qs:[
+["What is 2/3 of 18?",["6","9","12","15"],2],
+["Solve: x + 14 = 31",["15","17","45","19"],1],
+["What is the area of a rectangle that is 7 by 5?",["12","24","35","70"],2],
+["What is −6 + 10?",["−16","−4","4","16"],2],
+["Which word is a synonym for brave?",["Timid","Courageous","Tired","Quiet"],1],
+["Which sentence uses a metaphor?",["Her smile was like sunshine.","Her smile was sunshine.","She smiled quickly.","She smiled at the sun."],1],
+["The ratio of boys to girls is 3:4. If there are 12 boys, how many girls are there?",["9","14","16","18"],2],
+["The central idea of a text is…",["the main point the author makes","the first sentence","only the title","any single detail"],0]]}
+];
+var GUIDES=[
+{id:"apbio",name:"AP Biology",intro:"Eight units. Focus on connecting structure to function and on reading experiment data.",units:[
+["1. Chemistry of Life","Water’s properties, macromolecules and how their structure sets their job."],
+["2. Cell Structure and Function","Organelles, membranes, transport and why cell size matters."],
+["3. Cellular Energetics","Enzymes, photosynthesis and cellular respiration."],
+["4. Cell Communication and Cell Cycle","Signaling, feedback, mitosis and how the cycle is controlled."],
+["5. Heredity","Meiosis, Mendelian genetics, probability and inheritance patterns."],
+["6. Gene Expression and Regulation","DNA replication, transcription, translation and gene control."],
+["7. Natural Selection","Evidence for evolution, population genetics and speciation."],
+["8. Ecology","Energy flow, populations, communities and human impact."]]},
+{id:"apush",name:"AP US History",intro:"Nine periods. Practice cause and effect, comparison and change over time.",units:[
+["Period 1 (1491–1607)","Native societies and European contact."],["Period 2 (1607–1754)","Colonial regions, labor systems and early slavery."],
+["Period 3 (1754–1800)","The Revolution, the Constitution and the new republic."],["Period 4 (1800–1848)","Democracy, expansion, the market economy and reform."],
+["Period 5 (1844–1877)","Manifest Destiny, the Civil War and Reconstruction."],["Period 6 (1865–1898)","Industrialization, immigration and the Gilded Age."],
+["Period 7 (1890–1945)","Progressivism, World War I, the Depression and World War II."],["Period 8 (1945–1980)","The Cold War, civil rights and social change."],["Period 9 (1980–present)","Politics, economy and global change."]]},
+{id:"apcalc",name:"AP Calculus AB",intro:"Eight units. Know the rules, but also explain results in words with units.",units:[
+["1. Limits and Continuity","Finding limits, one-sided limits and continuity."],["2. Differentiation: Definition and Basic Rules","The derivative as a rate of change and the power, product and quotient rules."],
+["3. Differentiation: Composite, Implicit, Inverse","The chain rule, implicit differentiation and inverse functions."],["4. Contextual Applications","Related rates, motion and linearization."],
+["5. Analytical Applications","Extrema, the Mean Value Theorem, curve sketching and optimization."],["6. Integration and Accumulation","Riemann sums, the Fundamental Theorem and u-substitution."],
+["7. Differential Equations","Slope fields and separable equations."],["8. Applications of Integration","Area, volume and average value."]]},
+{id:"appsych",name:"AP Psychology",intro:"Nine units. Learn the key terms, then apply them to short real-life examples.",units:[
+["1. Scientific Foundations","Research methods, variables and ethics."],["2. Biological Bases of Behavior","The brain, neurons and the nervous system."],["3. Sensation and Perception","How we detect and interpret information."],
+["4. Learning","Classical and operant conditioning and observational learning."],["5. Cognitive Psychology","Memory, thinking, problem solving and intelligence."],["6. Developmental Psychology","Growth across the lifespan."],
+["7. Motivation, Emotion, Personality","What drives behavior and how personality is studied."],["8. Clinical Psychology","Disorders and treatments."],["9. Social Psychology","Attitudes, influence and group behavior."]]}
+];
+var RES=[
+["Khan Academy","https://www.khanacademy.org","Free lessons and practice in math, science and more, including SAT prep."],
+["College Board","https://www.collegeboard.org","Official SAT and AP information and free practice materials."],
+["ACT","https://www.act.org","Official ACT information and free test prep."],
+["OpenStax","https://openstax.org","Free college and high school textbooks, many matching AP courses."],
+["CK-12","https://www.ck12.org","Free digital textbooks and practice for K-12."],
+["MIT OpenCourseWare","https://ocw.mit.edu","Free university course materials for going deeper."]
+];
+var saved={};
+var user=null;try{user=localStorage.getItem("studyup:cur")||null}catch(e){user=null}
+load();
+function save(){try{localStorage.setItem(ukey(),JSON.stringify(saved))}catch(e){}}
+function mastered(d){var s=saved[d.id]||{};return d.cards.filter(function(c,i){return s[i]}).length}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var app=document.getElementById("app");
+var st={deck:null,mode:"cards",i:0,flip:false,order:[],q:0,score:0,answered:null,opts:[]};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function home(){
+  st.deck=null;
+  var h=acctBar()+'<h1><span>Study Up</span></h1><p class="lead">Free flashcards and quizzes for students everywhere. No sign-up. Your progress stays on your device.</p>';
+  [["School subjects",""],["Big tests","big"],["Middle school tests","mid"]].forEach(function(g){
+    h+='<h2 class="gh">'+g[0]+'</h2><div class="subjects">';
+    DECKS.filter(function(d){return (d.group||"")===g[1]}).forEach(function(d){
+      var m=mastered(d),p=Math.round(m/d.cards.length*100);
+      h+='<button class="subj" data-deck="'+d.id+'"><span><b>'+esc(d.name)+'</b><small>'+esc(d.note)+'</small></span><span class="pct">'+p+'%</span></button>';
+    });
+    h+='</div>';
+  });
+  h+='<h2 class="gh">Practice tests</h2><p class="meta">Answer every question, then review. Your best score is saved.</p><div class="subjects">';
+  TESTS.forEach(function(t){var b=saved["t_"+t.id];h+='<button class="subj" data-test="'+t.id+'"><span><b>'+esc(t.name)+'</b><small>'+t.qs.length+' questions</small></span><span class="pct">'+(b==null?"":b+"/"+t.qs.length)+'</span></button>'});
+  h+='</div><h2 class="gh">AP study guides</h2><div class="subjects">';
+  GUIDES.forEach(function(g){h+='<button class="subj" data-guide="'+g.id+'"><span><b>'+esc(g.name)+'</b><small>'+g.units.length+' units</small></span></button>'});
+  h+='</div><h2 class="gh">Free resources</h2><div class="res">';
+  RES.forEach(function(r){h+='<p><a href="'+r[1]+'" target="_blank" rel="noopener"><b>'+esc(r[0])+'</b></a><br>'+esc(r[2])+'</p>'});
+  h+='</div><footer>These are original practice questions, not official test questions. Pick a subject, flip through the cards, then test yourself. <button class="link" id="reset">Reset my progress</button></footer>';
+  app.innerHTML=h;
+  app.querySelectorAll("[data-deck]").forEach(function(b){b.onclick=function(){open(b.dataset.deck)}});
+  app.querySelectorAll("[data-test]").forEach(function(b){b.onclick=function(){runTest(b.dataset.test)}});
+  app.querySelectorAll("[data-guide]").forEach(function(b){b.onclick=function(){hub(b.dataset.guide)}});
+  wireBar();
+  document.getElementById("reset").onclick=function(){if(confirm("Clear all saved progress?")){saved={};save();home()}};
+}
+function open(id){
+  if(SEC[id]){hub(id);return}
+  st.deck=DECKS.filter(function(d){return d.id===id})[0];
+  st.mode="cards";startCards();
+}
+function head(){
+  var d=st.deck;
+  return '<button class="back" id="bk">← All subjects</button><h2>'+esc(d.name)+'</h2><div class="tabs"><button class="tab" data-m="cards" aria-pressed="'+(st.mode==="cards")+'">Flashcards</button><button class="tab" data-m="quiz" aria-pressed="'+(st.mode==="quiz")+'">Quiz</button></div>';
+}
+function wire(){
+  document.getElementById("bk").onclick=home;
+  app.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){st.mode=b.dataset.m;st.mode==="cards"?startCards():startQuiz()}});
+}
+function startCards(){st.order=shuffle(st.deck.cards.map(function(c,i){return i}));st.i=0;st.flip=false;cards()}
+function cards(){
+  var d=st.deck,n=st.order.length;
+  if(st.i>=n){
+    var m=mastered(d);
+    app.innerHTML=head()+'<div class="card"><div>Round finished. You know '+m+' of '+n+' cards.</div></div><div class="row"><button class="btn" id="again">Go again</button><button class="btn ok" id="qz">Take the quiz</button></div>';
+    wire();document.getElementById("again").onclick=startCards;document.getElementById("qz").onclick=function(){st.mode="quiz";startQuiz()};return;
+  }
+  var idx=st.order[st.i],c=d.cards[idx];
+  var h=head()+'<p class="meta">Card '+(st.i+1)+' of '+n+'</p><div class="bar"><i style="width:'+(st.i/n*100)+'%"></i></div>';
+  h+='<button class="card'+(st.flip?' back-side':'')+'" id="fl">'+esc(st.flip?c[1]:c[0])+'<small>'+(st.flip?'Answer':'Tap to see the answer')+'</small></button>';
+  if(st.flip)h+='<div class="row"><button class="btn again" id="no">Study again</button><button class="btn ok" id="yes">I knew it</button></div>';
+  app.innerHTML=h;wire();
+  document.getElementById("fl").onclick=function(){st.flip=!st.flip;cards()};
+  if(st.flip){
+    document.getElementById("yes").onclick=function(){mark(idx,true)};
+    document.getElementById("no").onclick=function(){mark(idx,false)};
+  }
+}
+function mark(idx,ok){
+  var s=saved[st.deck.id]||(saved[st.deck.id]={});s[idx]=ok;save();st.i++;st.flip=false;cards();
+}
+function startQuiz(){var d=st.deck;var qs=d.cards.map(function(c,i){var o=shuffle(d.cards.filter(function(x,k){return k!==i}).map(function(x){return x[1]})).slice(0,3);return[c[0],[c[1]].concat(o),0]});runSet(d.name+": quiz",qs,d.id+":quiz",SEC[d.id]?d.id:null)}
+function quiz(){
+  var d=st.deck,n=st.order.length;
+  if(st.q>=n){
+    var s=saved[d.id]||(saved[d.id]={});
+    app.innerHTML=head()+'<p class="meta">Quiz finished</p><div class="score">'+st.score+'/'+n+'</div><p>'+(st.score===n?'Perfect score.':st.score>=n/2?'Good work. Review the ones you missed.':'Keep going. Try the flashcards, then retake the quiz.')+'</p><div class="row"><button class="btn" id="re">Retake quiz</button><button class="btn ok" id="fc">Back to flashcards</button></div>';
+    wire();document.getElementById("re").onclick=startQuiz;document.getElementById("fc").onclick=function(){st.mode="cards";startCards()};return;
+  }
+  var idx=st.order[st.q],c=d.cards[idx];
+  if(!st.opts.length||st.opts.q!==st.q){
+    var others=shuffle(d.cards.filter(function(x,i){return i!==idx}).map(function(x){return x[1]})).slice(0,3);
+    st.opts=shuffle(others.concat([c[1]]));st.opts.q=st.q;
+  }
+  var h=head()+'<p class="meta">Question '+(st.q+1)+' of '+n+'</p><div class="bar"><i style="width:'+(st.q/n*100)+'%"></i></div><h2>'+esc(c[0])+'</h2><div class="opts">';
+  st.opts.forEach(function(o,k){
+    var cls="opt";
+    if(st.answered!==null){if(o===c[1])cls+=" right";else if(k===st.answered)cls+=" wrong"}
+    h+='<button class="'+cls+'" data-k="'+k+'"'+(st.answered!==null?' disabled':'')+'>'+esc(o)+'</button>';
+  });
+  h+='</div>';
+  if(st.answered!==null)h+='<div class="row"><button class="btn ok" id="nx">'+(st.q+1>=n?'See my score':'Next question')+'</button></div>';
+  app.innerHTML=h;wire();
+  app.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){
+    var k=+b.dataset.k,right=st.opts[k]===c[1];
+    st.answered=k;if(right)st.score++;
+    var s=saved[d.id]||(saved[d.id]={});s[idx]=right;save();quiz();
+  }});
+  var nx=document.getElementById("nx");
+  if(nx)nx.onclick=function(){st.q++;st.answered=null;st.opts=[];quiz()};
+}
+var SEC={
+sat:{full:"sat1",sections:[["Math",[
+["If 3(x − 2) = 15, what is x?",["5","7","9","11"],1],
+["What is the y-intercept of y = −2x + 9?",["−2","9","2","−9"],1],
+["A car travels 150 miles in 2.5 hours. What is its average speed in mph?",["50","60","65","75"],1],
+["If x² = 64 and x < 0, what is x?",["−8","−32","8","−64"],0],
+["What is the sum of the solutions of x² − 7x + 10 = 0?",["5","7","10","−7"],1],
+["A circle has circumference 10π. What is its radius?",["5","10","20","25"],0],
+["Which is equivalent to (x + 4)²?",["x² + 16","x² + 8x + 16","x² + 4x + 8","x² + 8x + 8"],1],
+["What is the median of 2, 4, 4, 6, 9?",["4","5","6","4.5"],0]]],
+["Reading",[
+["Which word best replaces candid in “a candid answer”?",["honest","rude","brief","loud"],0],
+["“The city was a maze of glass and noise.” This is an example of…",["metaphor","simile","irony","alliteration"],0],
+["A passage states a common belief, then presents evidence against it. The author is…",["challenging an assumption","summarizing a story","describing a process","praising a person"],0],
+["Which detail best supports the claim that bees are essential to farming?",["Many crops depend on bee pollination.","Bees live in colonies.","Honey is sweet.","Bees have wings."],0],
+["In context, “The results were mixed” most nearly means…",["some results were positive and some were not","the results were mixed up","all results were identical","the results were lost"],0],
+["A writer with a skeptical tone is most likely…",["doubtful about a claim","excited about a claim","confused by a claim","angry about a claim"],0]]],
+["Writing",[
+["The dog wagged ____ tail.",["it’s","its","its’","it"],1],
+["Which sentence is a run-on?",["I like music, and I play piano.","I like music I play piano.","I like music; I play piano.","I like music because I play piano."],1],
+["The list of items ____ long.",["are","is","were","be"],1],
+["He studied hard. ____, he passed the exam.",["Therefore","However","Meanwhile","Otherwise"],0],
+["Which sentence uses a semicolon correctly?",["I was tired; so I slept.","I was tired; I slept early.","I was; tired I slept.","I was tired, I; slept early."],1],
+["Which sentence is most concise?",["Due to the fact that it rained, we left.","Because it rained, we left.","We left on account of the reason that it rained.","It was raining, which is why we left."],1]]]]},
+act:{full:"act1",sections:[["English",[
+["Neither of the students ____ ready.",["were","are","is","be"],2],
+["Which is correct?",["The childrens toys","The children’s toys","The childrens’ toys","The children toys’"],1],
+["She runs faster ____ her brother.",["then","than","that","them"],1],
+["Which sentence is parallel?",["She likes hiking, swimming, and to bike.","She likes hiking, swimming, and biking.","She likes to hike, swimming, and bikes.","She likes hike, swim, and biking."],1],
+["Which is a complete sentence?",["Running down the street.","Because it was late.","The bus arrived on time.","When the bell rang."],2]]],
+["Math",[
+["What is 3/5 as a percent?",["35%","60%","53%","65%"],1],
+["If 2x + 9 = 25, what is x?",["7","8","9","16"],1],
+["What is the area of a triangle with base 10 and height 6?",["16","30","60","32"],1],
+["What is |−7| + |3|?",["−4","4","10","−10"],2],
+["A $50 shirt is 20% off. What is the new price?",["$30","$40","$45","$35"],1],
+["What is the slope of the line through (1, 3) and (3, 7)?",["1","2","3","4"],1]]],
+["Reading",[
+["The main idea of a passage is…",["the central point of the whole passage","the first sentence","the longest paragraph","a minor detail"],0],
+["A character slammed the door and stomped upstairs. The character is most likely…",["angry","calm","sleepy","curious"],0],
+["Which is an inference?",["Wet streets suggest it rained.","The street is 30 feet wide.","The author is named Lee.","The paragraph has five lines."],0],
+["A detail that backs up the main idea is called…",["supporting evidence","a title","a footnote","a summary"],0],
+["An author explaining how to change a tire mostly wants to…",["inform","entertain","persuade","mock"],0]]],
+["Science",[
+["The variable measured as the result of an experiment is the…",["dependent variable","independent variable","control","hypothesis"],0],
+["A graph shows temperature rising as time increases. This is a…",["positive relationship","negative relationship","no relationship","random pattern"],0],
+["Which is a testable hypothesis?",["Plants given more light grow taller.","Plants are pretty.","Light is good.","Growing is fun."],0],
+["A table shows 10, 20 and 30 for trials 1 to 3. The trend is…",["increasing","decreasing","constant","random"],0],
+["What is the unit of force?",["Newton","Joule","Watt","Meter"],0]]]]},
+psat:{share:"sat"},pact:{share:"act"},
+iar:{full:"iar1",sections:[["Math",[
+["What is 3/4 of 20?",["12","15","16","5"],1],["What is 0.5 + 0.25?",["0.30","0.75","0.70","0.525"],1],["What is the perimeter of a square with side 6?",["12","24","36","18"],1],
+["Solve: 4x = 36",["8","9","10","32"],1],["Which fraction equals 1/2?",["2/4","2/3","1/4","3/8"],0],["What is 12 × 11?",["122","132","121","144"],1]]],
+["Reading and writing",[
+["Which word is a noun?",["quickly","teacher","beautiful","jump"],1],["What is the setting of a story?",["When and where it happens","Who the narrator is","The lesson","The title"],0],
+["Which word is an antonym of ancient?",["modern","old","historic","dusty"],0],["Which sentence is punctuated correctly?",["Where are you going?","Where are you going.","Where are you going!?.","where are you going"],0],
+["A good summary includes…",["the main ideas in your own words","every detail","only your opinion","the title only"],0],["Which is a fact?",["Water freezes at 0°C.","Winter is the best season.","Snow is boring.","Cold is awful."],0]]]]},
+math:{sections:[["Equations",[
+["Solve: 5x − 3 = 22",["4","5","6","25"],1],["Solve: x/4 = 7",["3","11","28","1.75"],2],["Solve: 2(x + 3) = 14",["4","5","7","11"],0],
+["If y = 3x + 1 and x = 4, what is y?",["12","13","7","15"],1],["Solve: 7 − x = 2",["5","9","−5","14"],0]]],
+["Exponents and factoring",[
+["Simplify: x⁶ ÷ x²",["x³","x⁴","x⁸","x¹²"],1],["Factor: x² + 5x + 6",["(x + 2)(x + 3)","(x + 1)(x + 6)","(x − 2)(x − 3)","(x + 5)(x + 1)"],0],
+["What is (−2)³?",["−8","8","−6","6"],0],["Simplify: (x³)²",["x⁵","x⁶","x⁹","x"],1],["Factor: 4x² − 25",["(2x − 5)(2x + 5)","(4x − 5)(x + 5)","(2x − 5)²","(x − 5)(4x + 5)"],0]]]]},
+bio:{sections:[["Cells",[
+["Which organelle packages and ships proteins?",["Golgi apparatus","Ribosome","Lysosome","Vacuole"],0],["Where does photosynthesis happen?",["Chloroplast","Mitochondrion","Nucleus","Ribosome"],0],
+["Which structure controls what enters and leaves a cell?",["Cell membrane","Cell wall","Nucleus","Cytoplasm"],0],["Which type of cell has no nucleus?",["Prokaryotic","Eukaryotic","Animal","Plant"],0],["Ribosomes make…",["proteins","lipids","starch","DNA"],0]]],
+["Genetics and evolution",[
+["In an Aa × Aa cross, what chance of aa offspring?",["25%","50%","75%","0%"],0],["Different forms of a gene are called…",["alleles","traits","chromosomes","proteins"],0],
+["Natural selection acts on…",["variation in a population","habits learned in life","the needs of one animal","random chance only"],0],["DNA is copied during…",["replication","translation","respiration","digestion"],0],
+["How many chromosomes are in a typical human body cell?",["23","46","44","92"],1]]]]}
+};
+function hub(id){
+  var s=SEC[id],d=subj(id),secs=s.share?SEC[s.share].sections:s.sections,all=[];
+  var h='<button class="back" id="bk">← All subjects</button><h2>'+esc(d.name)+'</h2><p class="meta">Choose a section.</p><div class="subjects">';
+  secs.forEach(function(x,k){all=all.concat(x[1]);var b=saved["t_"+id+":"+k];h+='<button class="subj" data-s="'+k+'"><span><b>'+esc(x[0])+'</b><small>'+x[1].length+' questions</small></span><span class="pct">'+(b==null?"":b+"/"+x[1].length)+'</span></button>'});
+  h+='<button class="subj" data-s="all"><span><b>All sections mixed</b><small>'+all.length+' questions</small></span></button>';
+  if(FULL[id])h+='<button class="subj" data-s="fl"><span><b>Full-length test</b><small>'+FULL[id].secs.map(function(x){return x[0]}).join(", ")+', timed by section</small></span></button>';
+  if(s.full)h+='<button class="subj" data-s="full"><span><b>Full practice test</b><small>Original questions</small></span></button>';
+  h+=(DECKS.some(function(x){return x.id===id})?'<button class="subj" data-s="cards"><span><b>Flashcards and quiz</b><small>Review key facts</small></span></button>':'<button class="subj" data-s="guide"><span><b>Study guide</b><small>Units and key ideas</small></span></button>')+'</div>';
+  app.innerHTML=h;
+  document.getElementById("bk").onclick=home;
+  app.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){
+    var k=b.dataset.s;
+    if(k==="cards"){st.deck=d;st.mode="cards";startCards()}
+    else if(k==="guide")showGuide(id);
+    else if(k==="full"){runTest(s.full);tst.back=id}
+    else if(k==="fl")fullMenu(id);
+    else if(k==="all")runSet(d.name+": all sections",shuffle(all),id+":all",id);
+    else runSet(d.name+": "+secs[k][0],secs[k][1],id+":"+k,id);
+  }});
+}
+var tst=null;
+function runTest(id){var t=TESTS.filter(function(x){return x.id===id})[0];runSet(t.name,t.qs,t.id)}
+function runSet(name,qs,key,back,mins){
+  qs=qs.map(function(q){var o=shuffle(q[1].map(function(x,i){return [x,i]}));return [q[0],o.map(function(p){return p[0]}),o.map(function(p){return p[1]}).indexOf(q[2])]});
+  clearInterval(tst&&tst.iv);var m=mins||Math.max(3,Math.ceil(qs.length*.75));
+  tst={t:{id:key,name:name,qs:qs},i:0,a:[],back:back,mins:m,start:Date.now(),asked:false};
+  tst.iv=setInterval(tick,1000);testQ();
+}
+function testQ(){
+  var t=tst.t,n=t.qs.length;
+  if(tst.i>=n){testEnd();return}
+  var q=t.qs[tst.i];
+  var h='<button class="back" id="bk">← Home</button><h2>'+esc(t.name)+'</h2><p class="meta">Question '+(tst.i+1)+' of '+n+'</p><p class="meta" id="tm"></p><div class="bar"><i style="width:'+(tst.i/n*100)+'%"></i></div><h3>'+esc(q[0])+'</h3><div class="opts">';
+  q[1].forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+esc(o)+'</button>'});
+  app.innerHTML=h+'</div>';
+  var bk=document.getElementById("bk");bk.onclick=function(){clearInterval(tst.iv);tst.back?hub(tst.back):home()};if(tst.back)bk.textContent="← Back";tick();
+  app.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){tst.a.push(+b.dataset.k);tst.i++;testQ()}});
+}
+function testEnd(){
+  var t=tst.t,s=0;
+  t.qs.forEach(function(q,i){if(tst.a[i]===q[2])s++});
+  clearInterval(tst.iv);saved["t_"+t.id]=Math.max(s,saved["t_"+t.id]||0);(saved.hist=saved.hist||[]).push({t:t.name,s:s,n:t.qs.length,d:Date.now(),sec:Math.round((Date.now()-tst.start)/1000),early:tst.a.length<t.qs.length});saved.hist=saved.hist.slice(-200);save();
+  var h='<button class="back" id="bk">← Home</button><h2>'+esc(t.name)+'</h2><div class="score">'+s+'/'+t.qs.length+'</div><p>Review your answers.</p>';
+  t.qs.forEach(function(q,i){var ok=tst.a[i]===q[2];h+='<p><b>'+(i+1)+'. '+esc(q[0])+'</b><br>'+(ok?'Correct: ':(tst.a[i]==null?'Not answered. Correct answer: ':'Your answer: '+esc(q[1][tst.a[i]])+'. Correct answer: '))+esc(q[1][q[2]])+'</p>'});
+  h+='<div class="row">'+(tst.chain?'<button class="btn ok" id="nx">Next section</button>':'')+'<button class="btn" id="rt">Retake</button></div>';
+  app.innerHTML=h;
+  document.getElementById("bk").onclick=function(){tst.back?hub(tst.back):home()};
+  var c=tst.chain;document.getElementById("rt").onclick=function(){runSet(t.name,t.qs,t.id,tst.back);tst.chain=c};
+  var nx=document.getElementById("nx");if(nx)nx.onclick=c;
+}
+function showGuide(id){
+  var g=GUIDES.filter(function(x){return x.id===id})[0];
+  var h='<button class="back" id="bk">← Home</button><h2>'+esc(g.name)+' study guide</h2><p class="lead">'+esc(g.intro)+'</p>';
+  g.units.forEach(function(u){h+='<h3>'+esc(u[0])+'</h3><p>'+esc(u[1])+'</p>'});
+  h+='<footer>This is a short overview. Check the College Board’s official course page for the full, current course description.</footer>';
+  app.innerHTML=h;document.getElementById("bk").onclick=home;
+}
+function ukey(){return user?"studyup:u:"+user:"studyup"}
+function load(){try{saved=JSON.parse(localStorage.getItem(ukey())||"{}")}catch(e){saved={}}}
+function fmt(s){var m=Math.floor(s/60);s=s%60;return m+":"+(s<10?"0":"")+s}
+function tick(){
+  if(!tst)return;
+  var left=tst.mins*60-Math.floor((Date.now()-tst.start)/1000),el=document.getElementById("tm");
+  if(el)el.textContent=left>=0?"Time left "+fmt(left):"Over time +"+fmt(-left);
+  if(left<=0&&!tst.asked){tst.asked=true;timeUp()}
+}
+function timeUp(){
+  var o=document.createElement("div");o.className="ov";
+  o.innerHTML='<div class="box"><h2>Time’s up</h2><p>You have answered '+tst.a.length+' of '+tst.t.qs.length+' questions. Keep going to finish, or stop and get your score now.</p><div class="row"><button class="btn" id="kg">Keep going</button><button class="btn ok" id="sp">Stop and see my score</button></div></div>';
+  document.body.appendChild(o);
+  document.getElementById("kg").onclick=function(){o.remove()};
+  document.getElementById("sp").onclick=function(){o.remove();testEnd()};
+}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function mc(q,a,w){var o=[String(a)],j=1;w.forEach(function(x){x=String(x);if(o.indexOf(x)<0)o.push(x)});while(o.length<4){[a+j,a-j].forEach(function(x){x=String(x);if(o.length<4&&o.indexOf(x)<0)o.push(x)});j++}return[q,o.slice(0,4),0]}
+var GEN=[
+function(){var x=ri(2,12),a=ri(2,9),b=ri(1,20),c=a*x+b;return mc("Solve: "+a+"x + "+b+" = "+c,x,[x+1,x-1,c-b])},
+function(){var p=[10,20,25,50][ri(0,3)],b=[40,80,120,200][ri(0,3)];return mc("What is "+p+"% of "+b+"?",b*p/100,[b/p,b-p,b*p/10])},
+function(){var l=ri(3,15),w=ri(2,9);return mc("A rectangle is "+l+" by "+w+". What is its area?",l*w,[2*(l+w),l+w,l*w+l])},
+function(){var m=ri(5,30),d=ri(1,4),e=ri(5,9);return mc("What is the mean of "+(m-d)+", "+(m+d)+", "+(m-e)+" and "+(m+e)+"?",m,[m+1,m-1,m+d])},
+function(){var s=ri(1,6),dx=ri(1,4),x=ri(0,5),y=ri(0,5);return mc("What is the slope of the line through ("+x+", "+y+") and ("+(x+dx)+", "+(y+s*dx)+")?",s,[s+1,s*dx,s-1])},
+function(){var a=ri(2,5),b=ri(2,3),r=Math.pow(a,b);return mc("What is "+a+"^"+b+"?",r,[a*b,r+a,r-1])},
+function(){var b=ri(2,12)*2,h=ri(3,10);return mc("A triangle has base "+b+" and height "+h+". What is its area?",b*h/2,[b*h,b+h,b*h/2+h])},
+function(){var t=[[3,4,5],[5,12,13],[8,15,17]][ri(0,2)],k=ri(1,2);return mc("A right triangle has legs "+t[0]*k+" and "+t[1]*k+". What is the hypotenuse?",t[2]*k,[t[0]*k+t[1]*k,t[2]*k+1,t[2]*k-1])},
+function(){var a=ri(2,5),b=ri(1,9),x=ri(2,6);return mc("If f(x) = "+a+"x² + "+b+", what is f("+x+")?",a*x*x+b,[a*x+b,a*x*x,a*a*x*x+b])},
+function(){var p=[10,25,50][ri(0,2)],c=[40,80,120,200][ri(0,3)];return mc("A $"+c+" item is "+p+"% off. What is the sale price in dollars?",c-c*p/100,[c*p/100,c+c*p/100,c-p])},
+function(){var s=ri(30,70),t=ri(2,5);return mc("A car travels "+s*t+" miles in "+t+" hours. What is its average speed in miles per hour?",s,[s+t,s-t,s*t])}
+];
+function genMath(n){var q=[];for(var i=0;i<n;i++)q.push(GEN[i%GEN.length]());return q}
+async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
+function users(){try{return JSON.parse(localStorage.getItem("studyup:users")||"{}")}catch(e){return{}}}
+function acctBar(){return'<div class="acct">'+(user?'<span>Signed in as <b>'+esc(user)+'</b></span><button class="link" id="mp">My progress</button><button class="link" id="so">Sign out</button>':'<span>Guest</span><button class="link" id="si">Sign in or create account</button>')+'</div>'}
+function wireBar(){var f={mp:function(){progress()},si:function(){authScreen()},so:function(){signOut()}};Object.keys(f).forEach(function(id){var e=document.getElementById(id);if(e)e.onclick=f[id]})}
+function enter(u){user=u;try{localStorage.setItem("studyup:cur",u)}catch(e){}load();home()}
+function signOut(){user=null;try{localStorage.removeItem("studyup:cur")}catch(e){}load();home()}
+function authScreen(msg){
+  app.innerHTML='<button class="back" id="bk">← Home</button><h2>Your account</h2><p class="meta">Accounts are saved in this browser only and do not sync between devices. '+esc(msg||"")+'</p><input id="un" placeholder="Username" autocomplete="username"><input id="pw" type="password" placeholder="Password, 4 or more characters" autocomplete="current-password"><div class="row"><button class="btn" id="li">Sign in</button><button class="btn ok" id="ca">Create account</button></div>';
+  document.getElementById("bk").onclick=home;
+  function vals(){return[document.getElementById("un").value.trim().toLowerCase(),document.getElementById("pw").value]}
+  document.getElementById("ca").onclick=async function(){
+    var v=vals(),u=users();
+    if(v[0].length<2||v[1].length<4)return authScreen("Use a username of 2 or more characters and a password of 4 or more.");
+    if(u[v[0]])return authScreen("That username is taken.");
+    var salt=String(Math.random()).slice(2);u[v[0]]={salt:salt,hash:await sha(salt+v[1])};
+    try{localStorage.setItem("studyup:users",JSON.stringify(u));localStorage.setItem("studyup:u:"+v[0],JSON.stringify(saved))}catch(e){}
+    enter(v[0]);
+  };
+  document.getElementById("li").onclick=async function(){
+    var v=vals(),r=users()[v[0]];
+    if(!r||r.hash!==await sha(r.salt+v[1]))return authScreen("Wrong username or password.");
+    enter(v[0]);
+  };
+}
+function progress(){
+  var H=saved.hist||[],n=H.length,avg=n?Math.round(H.reduce(function(a,x){return a+x.s/x.n*100},0)/n):0;
+  var h='<button class="back" id="bk">← Home</button><h2>My progress</h2><p class="meta">Signed in as '+esc(user)+'</p><div class="score">'+avg+'%</div><p>average score over '+n+' timed attempt'+(n===1?'':'s')+'</p><h3>Flashcards mastered</h3>';
+  DECKS.forEach(function(d){h+='<p>'+esc(d.name)+': '+mastered(d)+' of '+d.cards.length+'</p>'});
+  h+='<h3>Recent attempts</h3>';
+  H.slice(-15).reverse().forEach(function(x){h+='<p><b>'+esc(x.t)+'</b>: '+x.s+'/'+x.n+' in '+fmt(x.sec)+(x.early?' (stopped before finishing)':'')+'<br><small>'+new Date(x.d).toLocaleDateString()+'</small></p>'});
+  if(!n)h+='<p>No attempts yet. Take a test and it will show up here.</p>';
+  app.innerHTML=h;document.getElementById("bk").onclick=home;
+}
+GEN.push(
+function(){var l=ri(3,15),w=ri(2,9);return mc("A rectangle is "+l+" by "+w+". What is its perimeter?",2*(l+w),[l*w,l+w,2*l+w])},
+function(){var k=ri(2,9),m=ri(3,12);return mc("If x ÷ "+k+" = "+m+", what is x?",k*m,[k+m,m-k+1,k*m+k])});
+function pk(a){return a[ri(0,a.length-1)]}
+var NB={
+s:["The box of pencils","The group of students","The pile of books","The bag of apples","The team of players","The list of names"],
+an:["dog","cat","bird","horse","robot","rabbit"],
+V:[["abundant","plentiful"],["scarce","hard to find"],["reluctant","unwilling"],["diligent","hardworking"],["vague","unclear"],["frugal","careful with money"],["brief","short"],["hostile","unfriendly"],["generous","giving freely"],["fragile","easily broken"],["eager","very enthusiastic"],["candid","honest"]],
+T:[["He studied hard. ____, he passed the exam.","Therefore"],["She likes tea. ____, her brother prefers coffee.","However"],["It was raining. ____, we stayed inside.","So"],["He was tired. ____, he kept working.","Nevertheless"]],
+C:["The bus arrived on time.","Mia finished her homework.","The class visited the museum.","Dogs bark at strangers.","The sun rose early."],
+F:["Running down the street.","Because it was late.","When the bell rang.","After the long game.","Over the old bridge."]};
+var GG=[
+function(){return[pk(NB.s)+" ____ on the table.",["is","are","were","be"],0]},
+function(){return["The "+pk(NB.an)+" wagged ____ tail.",["its","it’s","its’","it"],0]},
+function(){return["She is taller ____ her brother.",["than","then","that","them"],0]},
+function(){return["First we ate, ____ we left.",["then","than","that","them"],0]},
+function(){return["Mia and ____ went to the library.",["I","me","myself","mine"],0]},
+function(){return["The ____ toys were on the floor.",["children’s","childrens","childrens’","children"],0]},
+function(){return["____ going to the park later.",["They’re","Their","There","Them"],0]},
+function(){var t=pk(NB.T);return[t[0],[t[1]].concat(shuffle(["However","Meanwhile","Otherwise","For example"].filter(function(x){return x!==t[1]})).slice(0,3)),0]},
+function(){var v=pk(NB.V);return["What does "+v[0]+" mean?",[v[1]].concat(shuffle(NB.V.filter(function(x){return x!==v}).map(function(x){return x[1]})).slice(0,3)),0]},
+function(){return["Which is a complete sentence?",[pk(NB.C)].concat(shuffle(NB.F).slice(0,3)),0]}
+];
+function genGram(n){var q=[];for(var i=0;i<n;i++)q.push(GG[i%GG.length]());return q}
+var S1=[["Reading and Writing",54,64,"rw"],["Math",44,70,"m"]],A1=[["English",50,35,"en"],["Math",45,50,"m"],["Reading",5,6,"rd"],["Science",5,5,"sc"]];
+var FULL={sat:{secs:S1},psat:{secs:S1},act:{secs:A1},pact:{secs:A1},math:{secs:[["Algebra",30,30,"m"]]},iar:{secs:[["Math",30,40,"m"],["Reading and writing",30,40,"g"]]}};
+function buildSec(k,n){
+  if(k.indexOf("p:")===0)return shuffle(P(k.slice(2)));
+  if(k==="m")return genMath(n);
+  if(k==="g")return genGram(n);
+  var H=k==="rw"?SEC.sat.sections[1][1].concat(SEC.sat.sections[2][1]):k==="en"?SEC.act.sections[0][1]:k==="rd"?SEC.act.sections[2][1]:SEC.act.sections[3][1];
+  return(k==="rd"||k==="sc")?H:shuffle(H.concat(genGram(n-H.length)));
+}
+function runFull(id){
+  var F=FULL[id],d=subj(id);
+  (function go(i){
+    var x=F.secs[i];
+    runSet(d.name+" full test: "+x[0],buildSec(x[3],x[1]),id+":full"+i,id,x[2]);
+    if(i+1<F.secs.length)tst.chain=function(){go(i+1)};
+  })(0);
+}
+function subj(id){return DECKS.filter(function(x){return x.id===id})[0]||GUIDES.filter(function(x){return x.id===id})[0]}
+function cardQs(d){return d.cards.map(function(c,i){var o=shuffle(d.cards.filter(function(x,k){return k!==i}).map(function(x){return x[1]})).slice(0,3);return[c[0],[c[1]].concat(o),0]})}
+function unitQs(g){return g.units.map(function(u,i){var o=shuffle(g.units.filter(function(x,k){return k!==i}).map(function(x){return x[0]})).slice(0,3);return["Which unit covers this? "+u[1],[u[0]].concat(o),0]})}
+var XQ={
+es:[["How do you say “good morning”?",["Buenos días","Buenas noches","Hasta luego","Por favor"],0],["What does “casa” mean?",["House","Car","Cat","Dog"],0],["Which means “I am hungry”?",["Tengo hambre","Tengo sed","Estoy cansado","Tengo frío"],0],["What is the Spanish word for “three”?",["tres","dos","cuatro","seis"],0]],
+hist:[["Which ancient civilization developed democracy in Athens?",["Greece","Egypt","Persia","China"],0],["What was the Renaissance?",["A rebirth of art and learning in Europe","A war between France and England","A trade route","A type of government"],0],["Which event started World War I in 1914?",["The assassination of Archduke Franz Ferdinand","The Russian Revolution","The Treaty of Versailles","The Great Depression"],0],["Which empire built the Colosseum?",["Roman","Mongol","Ottoman","Aztec"],0]],
+chem:[["What is the chemical symbol for sodium?",["Na","So","S","Sd"],0],["Which type of bond shares electrons?",["Covalent","Ionic","Metallic","Static"],0],["What is the most abundant gas in Earth’s atmosphere?",["Nitrogen","Oxygen","Carbon dioxide","Argon"],0],["A solution with a pH of 3 is…",["acidic","basic","neutral","a salt"],0]],
+ushist:[["Which war ended with the Treaty of Paris in 1783?",["The American Revolution","The Civil War","The War of 1812","World War I"],0],["Who was president during the Civil War?",["Abraham Lincoln","George Washington","Theodore Roosevelt","Andrew Jackson"],0],["Which document begins with “We the People”?",["The Constitution","The Declaration of Independence","The Bill of Rights","The Gettysburg Address"],0],["What event brought the US into World War II in 1941?",["The attack on Pearl Harbor","The sinking of the Lusitania","The Cuban Missile Crisis","The Vietnam War"],0]],
+gram:[["Which is a proper noun?",["Chicago","city","river","country"],0],["Which sentence is correct?",["She doesn’t like soup.","She don’t like soup.","She not like soup.","She doesn’t likes soup."],0],["What is the past tense of run?",["ran","runned","running","runs"],0],["Which word is an adverb?",["slowly","slow","slowest","slowness"],0]]};
+var AQ={
+apbio:[["Which molecule is the main energy currency of the cell?",["ATP","DNA","Glucose","RNA"],0],["What do enzymes do?",["Lower the activation energy of reactions","Store genetic information","Form cell walls","Transport oxygen"],0],["During which phase of mitosis do sister chromatids separate?",["Anaphase","Prophase","Metaphase","Telophase"],0],["What is the product of transcription?",["mRNA","Protein","DNA","ATP"],0],["Which process produces genetic variation in gametes through crossing over?",["Meiosis","Mitosis","Binary fission","Transcription"],0],["About how much energy transfers from one trophic level to the next?",["About 10%","About 50%","About 90%","100%"],0]],
+apush:[["Which document, adopted in 1787, created the structure of the federal government?",["The Constitution","The Articles of Confederation","The Declaration of Independence","The Bill of Rights"],0],["Which 1803 purchase doubled the size of the United States?",["The Louisiana Purchase","The Alaska Purchase","The Gadsden Purchase","The Texas Annexation"],0],["Which amendment abolished slavery?",["13th","14th","15th","19th"],0],["Reconstruction followed which event?",["The Civil War","The Revolution","World War I","The Great Depression"],0],["The New Deal was a response to…",["The Great Depression","The Cold War","World War I","The Civil War"],0],["Brown v. Board of Education (1954) ruled that…",["school segregation was unconstitutional","women could vote","income tax was legal","prayer in school was required"],0]],
+apcalc:[["What is the derivative of x³?",["3x²","x²","3x","x⁴/4"],0],["What is ∫ 2x dx?",["x² + C","2x² + C","x + C","2 + C"],0],["What is the limit of sin(x)/x as x approaches 0?",["1","0","infinity","undefined"],0],["What is the derivative of sin x?",["cos x","−cos x","−sin x","tan x"],0],["If f′(x) > 0 on an interval, then f is…",["increasing","decreasing","constant","concave down"],0],["What is the derivative of 5x² + 3x?",["10x + 3","5x + 3","10x","5x² + 3"],0]],
+appsych:[["Pavlov’s dogs demonstrated which type of learning?",["Classical conditioning","Operant conditioning","Observational learning","Insight learning"],0],["Which brain structure is most involved in forming new memories?",["Hippocampus","Cerebellum","Medulla","Occipital lobe"],0],["In an experiment, the group that does not get the treatment is the…",["control group","experimental group","sample","variable"],0],["Which removes something unpleasant to increase a behavior?",["Negative reinforcement","Positive reinforcement","Punishment","Extinction"],0],["Piaget’s stage of logical thinking about concrete events is…",["Concrete operational","Sensorimotor","Preoperational","Formal operational"],0],["Which term describes a study’s consistency?",["Reliability","Validity","Bias","Sampling"],0]]};
+Object.keys(XQ).forEach(function(id){SEC[id]={sections:[["Practice questions",XQ[id]]]}});
+GUIDES.forEach(function(g){SEC[g.id]={sections:[["Practice questions",AQ[g.id]],["Unit review",unitQs(g)]]}});
+function P(id){var o=[],s=SEC[id],d=DECKS.filter(function(x){return x.id===id})[0];if(s)(s.share?SEC[s.share]:s).sections.forEach(function(x){o=o.concat(x[1])});if(d)o=o.concat(cardQs(d));return o}
+["bio","es","hist","chem","ushist","gram","apbio","apush","apcalc","appsych"].forEach(function(id){var n=P(id).length;FULL[id]={secs:[["Full test",n,n,"p:"+id]]}});
+function runOne(id,i){var x=FULL[id].secs[i];runSet(subj(id).name+" full test: "+x[0],buildSec(x[3],x[1]),id+":full"+i,id,x[2])}
+function fullMenu(id){
+  var F=FULL[id],d=subj(id);
+  if(F.secs.length<2){runFull(id);return}
+  var h='<button class="back" id="bk">← Back</button><h2>'+esc(d.name)+' full-length test</h2><p class="meta">Take one section, or all of them in order.</p><div class="subjects">';
+  F.secs.forEach(function(x,i){h+='<button class="subj" data-f="'+i+'"><span><b>'+esc(x[0])+'</b><small>'+x[1]+' questions, '+x[2]+' minutes</small></span></button>'});
+  h+='<button class="subj" data-f="all"><span><b>All sections in order</b><small>Timed one section at a time</small></span></button></div>';
+  app.innerHTML=h;
+  document.getElementById("bk").onclick=function(){hub(id)};
+  app.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){b.dataset.f==="all"?runFull(id):runOne(id,+b.dataset.f)}});
+}
+var ISAQ=[
+["What do plants need to make their own food?",["Sunlight, water and carbon dioxide","Soil only","Sugar and salt","Wind and sand"],0],
+["Which is a renewable energy source?",["Solar power","Coal","Natural gas","Oil"],0],
+["What causes day and night on Earth?",["Earth rotating on its axis","Earth orbiting the Sun","The Moon blocking the Sun","The Sun moving around Earth"],0],
+["Which force pulls objects toward Earth?",["Gravity","Friction","Magnetism","Buoyancy"],0],
+["Which state of matter has a definite volume but no definite shape?",["Liquid","Solid","Gas","Plasma"],0],
+["In a food chain, what do producers do?",["Make their own food","Eat only animals","Break down dead matter","Eat plants and animals"],0],
+["What is the main cause of ocean tides?",["The Moon’s gravity","Wind","Ocean currents","Earthquakes"],0],
+["A student tests how fertilizer affects plant growth. What should she keep the same?",["The amount of light and water","The type of fertilizer","The plant height","The number of leaves"],0],
+["Which is a physical change?",["Ice melting","Wood burning","Iron rusting","Milk spoiling"],0],
+["What is a trait that helps an organism survive in its environment called?",["An adaptation","A habitat","An energy source","A reaction"],0],
+["Which layer of Earth do we live on?",["Crust","Mantle","Outer core","Inner core"],0],
+["What happens to an object’s motion when a net force acts on it?",["It changes","It stays the same","It always stops","It disappears"],0]];
+SEC.iar.sections.push(["Science (grades 5 and 8)",ISAQ]);
+SEC.isa={sections:[["Science",ISAQ]]};
+FULL.iar.secs.push(["Science",ISAQ.length,ISAQ.length,"p:isa"]);
+function cardQs(d){var all=d.cards.map(function(c){return c[1]});return d.cards.map(function(c){var o=shuffle(all.filter(function(x){return x!==c[1]}).sort(function(a,b){return Math.abs(a.length-c[1].length)-Math.abs(b.length-c[1].length)}).slice(0,8)).slice(0,3);return[c[0],[c[1]].concat(o),0]})}
+function startQuiz(){var d=st.deck;runSet(d.name+": quiz",cardQs(d),d.id+":quiz",SEC[d.id]?d.id:null)}
+function bq(p){return cardQs({cards:p})}
+function genFrom(f,n){var q=[];for(var i=0;i<n;i++)q.push(f[i%f.length]());return q}
+function addC(id,p){var d=subj(id);d.cards=d.cards.concat(p)}
+function A(s,q){s[1]=s[1].concat(q)}
+var F1=function(){var p=ri(2,6),q=ri(2,7);return["Factor: x² + "+(p+q)+"x + "+(p*q),["(x + "+p+")(x + "+q+")","(x + "+(p+1)+")(x + "+(q+1)+")","(x − "+p+")(x − "+q+")","(x + "+(p*q)+")(x + 1)"],0]};
+var FB={
+es:[["Dog","Perro"],["Cat","Gato"],["Book","Libro"],["School","Escuela"],["Teacher","Profesor"],["Red","Rojo"],["Blue","Azul"],["Green","Verde"],["Bread","Pan"],["Milk","Leche"],["Sister","Hermana"],["Brother","Hermano"],["Mother","Madre"],["Father","Padre"],["Day","Día"],["Night","Noche"],["Sun","Sol"],["Moon","Luna"],["Big","Grande"],["Small","Pequeño"],["Happy","Feliz"],["Sad","Triste"],["Today","Hoy"],["Tomorrow","Mañana"]],
+chem:[["Symbol for oxygen","O"],["Symbol for iron","Fe"],["Symbol for silver","Ag"],["Symbol for carbon","C"],["Symbol for helium","He"],["Symbol for potassium","K"],["Symbol for calcium","Ca"],["Symbol for chlorine","Cl"],["Formula for table salt","NaCl"],["Formula for carbon dioxide","CO₂"],["Formula for methane","CH₄"],["Formula for glucose","C₆H₁₂O₆"],["Charge of a proton","Positive"],["Charge of a neutron","None"],["What is in the nucleus?","Protons and neutrons"],["Group 1 elements are called","Alkali metals"],["Noble gases are known for being","Unreactive"],["A mixture that is the same throughout","Homogeneous"],["Liquid changing to gas","Evaporation"],["Solid changing to liquid","Melting"],["What a catalyst does","Speeds up a reaction"],["The substance dissolved in a solution","Solute"],["A pH below 7 means","Acid"],["Protons in a carbon atom","6"]],
+ushist:[["Year of the Declaration of Independence","1776"],["Year the Constitution was signed","1787"],["Issued the Emancipation Proclamation","Abraham Lincoln"],["Year the Civil War ended","1865"],["Transcontinental railroad finished","1869"],["Created the New Deal","Franklin D. Roosevelt"],["President when the Great Depression began","Herbert Hoover"],["Year the US entered World War II","1941"],["Gave the I Have a Dream speech","Martin Luther King Jr."],["Refused to give up her bus seat in 1955","Rosa Parks"],["Year of the first Moon landing","1969"],["Number of original colonies","13"],["Year Jamestown was founded","1607"],["Ship that carried the Pilgrims","Mayflower"],["Land bought from France in 1803","Louisiana Territory"],["The Trail of Tears forced out","Native American nations"],["Amendment giving women the vote","19th Amendment"],["Amendment giving 18-year-olds the vote","26th Amendment"],["President at the end of World War II","Harry Truman"],["Year of the 9/11 attacks","2001"],["Cold War rivals","US and Soviet Union"],["Site of the 1848 women’s rights convention","Seneca Falls"],["Main author of the Bill of Rights","James Madison"],["President who made the Louisiana Purchase","Thomas Jefferson"]],
+hist:[["First emperor to unify China","Qin Shi Huang"],["Built Machu Picchu","Inca"],["Built Chichen Itza","Maya"],["Capital of the Aztec Empire","Tenochtitlan"],["River of ancient Egypt","Nile"],["Ancient Egyptian writing","Hieroglyphics"],["Ancient Mesopotamian writing","Cuneiform"],["Teacher of Alexander the Great","Aristotle"],["Founder of the Mongol Empire","Genghis Khan"],["Plague that struck medieval Europe","Black Death"],["Invention that spread books in the 1400s","Printing press"],["Reached the Americas in 1492","Christopher Columbus"],["Year the Western Roman Empire fell","476"],["Religion founded by Muhammad","Islam"],["Led India’s nonviolent independence movement","Mahatma Gandhi"],["Crowned emperor of France in 1804","Napoleon Bonaparte"],["1917 uprising that ended the Tsar’s rule","Russian Revolution"],["Wall that divided a city until 1989","Berlin Wall"],["The Enlightenment stressed","Reason"],["Roman structures that carried water","Aqueducts"],["The Silk Road linked China with","The Mediterranean"],["Greek city-state famous for warriors","Sparta"],["Year World War II began","1939"]],
+bioC:[["Powerhouse of the cell","Mitochondria"],["Site of protein synthesis","Ribosome"],["Contains the cell’s DNA","Nucleus"],["Stores water in plant cells","Vacuole"],["Gives plant cells their shape","Cell wall"],["Green pigment in plants","Chlorophyll"],["Jelly-like fluid inside cells","Cytoplasm"],["Breaks down waste in the cell","Lysosome"],["Transports materials inside the cell","Endoplasmic reticulum"],["Water moving across a membrane","Osmosis"],["Movement from high to low concentration","Diffusion"],["Cells with no nucleus","Prokaryotes"],["Basic unit of life","The cell"],["How plants make glucose","Photosynthesis"],["Releases energy from glucose","Cellular respiration"],["Division making identical body cells","Mitosis"],["Division making gametes","Meiosis"],["Gas plants take in","Carbon dioxide"],["Gas released by photosynthesis","Oxygen"],["The cell’s energy molecule","ATP"],["Scientist who named cells","Robert Hooke"],["Barrier around every cell","Cell membrane"],["Tool used to see cells","Microscope"],["Packages proteins","Golgi apparatus"],["Where photosynthesis happens","Chloroplast"]],
+bioG:[["Stores genetic information","DNA"],["Shape of DNA","Double helix"],["Base that pairs with adenine","Thymine"],["Base that pairs with guanine","Cytosine"],["Different versions of a gene","Alleles"],["Allele that shows when present","Dominant"],["Allele hidden by a dominant one","Recessive"],["An organism’s genetic makeup","Genotype"],["An organism’s physical traits","Phenotype"],["Two identical alleles","Homozygous"],["Two different alleles","Heterozygous"],["Tool for predicting offspring","Punnett square"],["Father of genetics","Gregor Mendel"],["Chromosomes in a human body cell","46"],["Chromosomes in a human egg or sperm","23"],["A change in a DNA sequence","Mutation"],["Copying DNA","Replication"],["Copying DNA into mRNA","Transcription"],["Making protein from mRNA","Translation"],["Survival of the best adapted","Natural selection"],["Proposed natural selection","Charles Darwin"],["Remains of ancient organisms","Fossils"],["A group that can breed together","Species"],["A trait that helps survival","Adaptation"],["A section of DNA that codes for a trait","Gene"]],
+isa:[["Center of our solar system","The Sun"],["Planet closest to the Sun","Mercury"],["Largest planet","Jupiter"],["Force that slows touching surfaces","Friction"],["Energy of motion","Kinetic energy"],["Stored energy","Potential energy"],["Water vapor turning to liquid","Condensation"],["Rock formed from cooled lava","Igneous rock"],["Natural satellite of Earth","The Moon"],["Animals that eat only plants","Herbivores"],["Animals that eat plants and animals","Omnivores"],["Layer of gases around Earth","Atmosphere"],["Unit for measuring mass","Kilogram"],["Tool for measuring temperature","Thermometer"],["Caterpillar becoming a butterfly","Metamorphosis"],["Material that lets electricity flow","Conductor"],["Rock breaking into pieces","Weathering"],["Plant part that absorbs water","Roots"]]};
+addC("es",FB.es);addC("chem",FB.chem);addC("ushist",FB.ushist);addC("hist",FB.hist);addC("bio",FB.bioC.concat(FB.bioG));
+["es","chem","ushist","hist"].forEach(function(id){A(SEC[id].sections[0],cardQs(subj(id)))});
+A(SEC.bio.sections[0],bq(FB.bioC));A(SEC.bio.sections[1],bq(FB.bioG));
+ISAQ.push.apply(ISAQ,bq(FB.isa));
+A(SEC.sat.sections[0],genMath(22));A(SEC.sat.sections[2],genGram(24));
+A(SEC.act.sections[0],genGram(25));A(SEC.act.sections[1],genMath(24));
+A(SEC.iar.sections[0],genMath(24));A(SEC.iar.sections[1],genGram(24));
+A(SEC.math.sections[0],genFrom([GEN[0]],25));A(SEC.math.sections[1],genFrom([GEN[5],F1],25));
+A(SEC.gram.sections[0],genGram(26));
+TESTS[0].qs=TESTS[0].qs.concat(genMath(14),genGram(6));TESTS[1].qs=TESTS[1].qs.concat(genMath(12),genGram(10));TESTS[2].qs=TESTS[2].qs.concat(genMath(12),genGram(10));
+["bio","es","hist","chem","ushist","gram","apbio","apush","apcalc","appsych"].forEach(function(id){var n=P(id).length;FULL[id]={secs:[["Full test",n,n,"p:"+id]]}});
+FULL.iar.secs[2]=["Science",ISAQ.length,ISAQ.length,"p:isa"];
+home();
+</script>
+</body>
+</html>
